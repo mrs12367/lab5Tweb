@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Magazin Piese Auto</title>
+<style>
+body{
+font-family:"Times New Roman";
+margin:0;
+background-color:#eef2f3;
+}
+.header{
+background-color:#5f7f89;
+color:white;
+text-align:center;
+padding:25px;
+box-shadow:0px 3px 8px rgba(0,0,0,0.2);
+}
+.container{
+display:flex;
+min-height:calc(100vh - 130px);
+}
+.menu{
+width:25%;
+background-color:#dfe7ea;
+padding:20px;
+border-right:2px solid #c0c8cc;
+}
+.menu h2{color:#3e5a61;}
+.menu ul{list-style:none;padding:0;margin:0;}
+.menu ul li{margin-bottom:6px;}
+.menu ul li a{
+display:block;
+padding:8px 12px;
+border-radius:6px;
+color:#2c6e49;
+text-decoration:none;
+cursor:pointer;
+transition:background .2s, color .2s;
+}
+.menu ul li a:hover{
+background-color:#c0cfd3;
+color:#1b4332;
+text-decoration:underline;
+}
+.menu ul li a.activ{
+background-color:#5f7f89;
+color:#ffffff;
+font-weight:bold;
+}
+.content{
+width:75%;
+padding:25px;
+background-color:#ffffff;
+}
+h2{color:#3e5a61;}
+p{line-height:1.6;text-align:justify;}
+.pagina{display:none;animation:apar .3s ease;}
+.pagina.activa{display:block;}
+@keyframes apar{from{opacity:0;transform:translateX(12px);}to{opacity:1;transform:translateX(0);}}
+.section{
+max-width:900px;
+margin:auto;
+background-color:#f7fafb;
+padding:18px;
+margin-bottom:18px;
+border-radius:10px;
+box-shadow:0px 2px 6px rgba(0,0,0,0.1);
+transition:0.4s;
+}
+.section:hover{
+box-shadow:0px 6px 14px rgba(0,0,0,0.25);
+transform:translateY(-4px);
+}
+img{margin-top:10px;border-radius:8px;box-shadow:0px 2px 5px rgba(0,0,0,0.2);}
+.footer{
+background-color:#5f7f89;color:white;
+text-align:center;padding:12px;margin-top:0;
+}
+/* form */
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-weight:bold;margin-bottom:4px;color:#3e5a61;}
+.form-group input,
+.form-group select,
+.form-group textarea{
+width:100%;padding:8px 10px;border:1px solid #b0bec5;
+border-radius:6px;font-family:"Times New Roman";font-size:1rem;
+background:#fff;box-sizing:border-box;transition:border-color .2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#5f7f89;outline:none;}
+.form-group input.eroare,.form-group select.eroare,.form-group textarea.eroare{border-color:#d62828;}
+.eroare-msg{color:#d62828;font-size:.85rem;display:none;margin-top:3px;}
+.eroare-msg.vizibil{display:block;}
+.form-row{display:flex;gap:14px;flex-wrap:wrap;}
+.form-row .form-group{flex:1 1 200px;max-width:100%;}
+.radio-group{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;}
+.radio-group label{display:flex;align-items:center;gap:6px;font-weight:normal;cursor:pointer;}
+.btn-row{display:flex;gap:12px;margin-top:10px;}
+.btn{padding:10px 26px;border:none;border-radius:6px;font-family:"Times New Roman";font-size:1rem;cursor:pointer;transition:.2s;}
+.btn-primary{background-color:#5f7f89;color:#fff;}
+.btn-primary:hover{background-color:#3e5a61;}
+.btn-reset{background-color:#dfe7ea;color:#3e5a61;border:1px solid #b0bec5;}
+.btn-reset:hover{background-color:#c0c8cc;}
+
+/* previzualizare live */
+#previzualizare{
+background:#f0f7f0;
+padding:18px;
+border-radius:8px;
+border-left:5px solid #2c6e49;
+min-height:60px;
+transition: all 0.3s ease;
+}
+
+/* rezultat AJAX */
+#rezultat-ajax{
+display:none;
+background-color:#e8f5e9;
+border:1px solid #a5d6a7;
+border-left:5px solid #2c6e49;
+border-radius:8px;
+padding:20px 24px;
+margin-top:20px;
+animation:apar .4s ease;
+}
+#rezultat-ajax.vizibil{display:block;}
+#rezultat-ajax h3{color:#1b4332;margin-top:0;}
+#rezultat-ajax table{width:100%;border-collapse:collapse;margin-top:10px;}
+#rezultat-ajax table td{padding:7px 10px;border-bottom:1px solid #c8e6c9;vertical-align:top;}
+#rezultat-ajax table td:first-child{font-weight:bold;color:#3e5a61;width:40%;}
+.badge{display:inline-block;background:#5f7f89;color:#fff;border-radius:4px;padding:2px 9px;font-size:.85rem;margin-right:4px;}
+.nota-finala{margin-top:14px;background:#fff;border-radius:6px;padding:12px 16px;border:1px solid #c8e6c9;font-size:.95rem;line-height:1.7;}
+
+/* spinner AJAX */
+#spinner{
+display:none;
+text-align:center;
+padding:20px;
+color:#5f7f89;
+font-style:italic;
+}
+#spinner.vizibil{display:block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner-icon{
+display:inline-block;
+width:22px;height:22px;
+border:3px solid #c0cfd3;
+border-top-color:#5f7f89;
+border-radius:50%;
+animation:spin .7s linear infinite;
+vertical-align:middle;
+margin-right:8px;
+}
+
+/* eroare AJAX */
+#eroare-ajax{
+display:none;
+background:#fdecea;
+border:1px solid #f5c6cb;
+border-left:5px solid #d62828;
+border-radius:8px;
+padding:14px 18px;
+margin-top:14px;
+color:#721c24;
+}
+#eroare-ajax.vizibil{display:block;}
+
+/* banner restaurare */
+#banner-restaurare{
+display:none;
+background:#fff8e1;
+border:1px solid #ffe082;
+border-left:5px solid #f9a825;
+border-radius:8px;
+padding:10px 16px;
+margin-bottom:14px;
+color:#5d4037;
+font-size:.9rem;
+}
+#banner-restaurare.vizibil{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+#banner-restaurare button{
+background:#f9a825;color:#fff;border:none;border-radius:6px;
+padding:5px 14px;cursor:pointer;font-family:"Times New Roman";font-size:.85rem;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Magazin Piese Auto</h1>
+  <p>Piese pentru toate tipurile de vehicule</p>
+</div>
+
+<div class="container">
+  <div class="menu">
+    <h2>Cuprins</h2>
+    <ul>
+      <li><a href="#" onclick="afiseazaPagina('intro');return false;" id="link-intro" class="activ">Introducere</a></li>
+      <li><a href="#" onclick="afiseazaPagina('motor');return false;" id="link-motor">Piese motor</a></li>
+      <li><a href="#" onclick="afiseazaPagina('frane');return false;" id="link-frane">Sistem frane</a></li>
+      <li><a href="#" onclick="afiseazaPagina('roti');return false;" id="link-roti">Roti si anvelope</a></li>
+      <li><a href="#" onclick="afiseazaPagina('contact');return false;" id="link-contact">Contact</a></li>
+      <li><a href="#" onclick="afiseazaPagina('comanda');return false;" id="link-comanda">Formular comanda</a></li>
+    </ul>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ PREVIZUALIZARE LIVE (mereu vizibila) ═══ -->
+    <div class="section" style="margin-top:30px;">
+      <h2 style="color:#2c6e49;">📋 Previzualizare Comanda (Live)</h2>
+      <div id="previzualizare">
+        <p><em>Completează formularul pentru a vedea previzualizarea...</em></p>
+      </div>
+    </div>
+
+    <!-- ═══ PAGINA: Introducere ═══ -->
+    <div class="pagina activa" id="pagina-intro">
+      <div class="section">
+        <h2>Introducere</h2>
+        <p>Magazinul nostru ofera o gama variata de piese auto pentru diferite tipuri de vehicule. Produsele sunt selectate pentru a asigura calitate, durabilitate si siguranta in utilizare.</p>
+        <p>Lucram cu furnizori de incredere si oferim atat piese originale cat si aftermarket, pentru a satisface toate bugetele si cerintele clientilor nostri.</p>
+      </div>
+    </div>
+
+    <!-- ═══ PAGINA: Piese motor ═══ -->
+    <div class="pagina" id="pagina-motor">
+      <div class="section">
+        <h2>Piese motor</h2>
+        <p>Categoria piese motor include filtre de ulei, bujii, curele de distributie si alte componente esentiale pentru functionarea corecta a motorului.</p>
+        <p>Oferim piese compatibile pentru majoritatea marcilor europene, asiatice si americane, cu garantie si certificate de calitate.</p>
+        <img src="motor.jpg" width="220" alt="Piese motor">
+      </div>
+    </div>
+
+    <!-- ═══ PAGINA: Sistem frane ═══ -->
+    <div class="pagina" id="pagina-frane">
+      <div class="section">
+        <h2>Sistem frane</h2>
+        <p>Sistemul de frane este unul dintre cele mai importante pentru siguranta vehiculului. Oferim placute de frana, discuri si lichid de frana.</p>
+        <p>Toate produsele din aceasta categorie sunt testate si omologate conform standardelor europene de siguranta rutiera.</p>
+        <img src="frane.jpg" width="220" alt="Sistem frane">
+      </div>
+    </div>
+
+    <!-- ═══ PAGINA: Roti si anvelope ═══ -->
+    <div class="pagina" id="pagina-roti">
+      <div class="section">
+        <h2>Roti si anvelope</h2>
+        <p>Magazinul nostru comercializeaza roti si anvelope pentru diferite modele de masini. Produsele sunt de la producatori recunoscuti si asigura aderenta si stabilitate pe drum.</p>
+        <p>Disponibile in toate dimensiunile standard, atat pentru sezonul de vara cat si pentru cel de iarna.</p>
+        <img src="roti.jpg" width="220" alt="Roti si anvelope">
+      </div>
+    </div>
+
+    <!-- ═══ PAGINA: Contact ═══ -->
+    <div class="pagina" id="pagina-contact">
+      <div class="section">
+        <h2>Contact</h2>
+        <p>Suntem disponibili de luni pana vineri, intre orele 09:00 – 18:00. Nu ezitati sa ne contactati pentru orice intrebare sau oferta de pret.</p>
+        <p>
+          <strong>Telefon:</strong> 060000000<br>
+          <strong>Email:</strong> <a href="mailto:pieseauto@mail.com">pieseauto@mail.com</a><br>
+          <strong>Adresa:</strong> str. Automobilistilor 12, Chisinau, Moldova
+        </p>
+      </div>
+    </div>
+
+    <!-- ═══ PAGINA: Formular comanda ═══ -->
+    <div class="pagina" id="pagina-comanda">
+      <div class="section">
+        <h2>Formular Comanda</h2>
+
+        <!-- Banner restaurare date -->
+        <div id="banner-restaurare">
+          <span>⚠️ Am găsit date salvate anterior. Le-am restaurat automat.</span>
+          <button onclick="stergeDate()">Șterge datele salvate</button>
+        </div>
+
+        <!-- FORMULARUL — fara action/method, trimitem prin AJAX -->
+        <form id="form-comanda" onsubmit="trimiteAjax(event);">
+
+          <h3 style="color:#5f7f89;margin-top:18px;">Date client</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nume *</label>
+              <input type="text" id="c-nume" name="c-nume">
+              <span class="eroare-msg" id="e-nume">Campul este obligatoriu.</span>
+            </div>
+            <div class="form-group">
+              <label>Prenume *</label>
+              <input type="text" id="c-prenume" name="c-prenume">
+              <span class="eroare-msg" id="e-prenume">Campul este obligatoriu.</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" id="c-email" name="c-email">
+              <span class="eroare-msg" id="e-email">Email invalid.</span>
+            </div>
+            <div class="form-group">
+              <label>Telefon *</label>
+              <input type="tel" id="c-telefon" name="c-telefon">
+              <span class="eroare-msg" id="e-telefon">Telefon invalid (min. 7 cifre).</span>
+            </div>
+          </div>
+
+          <h3 style="color:#5f7f89;">Date vehicul</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Marca *</label>
+              <select id="c-marca" name="c-marca">
+                <option value="">selectati</option>
+                <option>Audi</option>
+                <option>BMW</option>
+                <option>Mercedes</option>
+                <option>Volkswagen</option>
+                <option>Toyota</option>
+                <option>Ford</option>
+              </select>
+              <span class="eroare-msg" id="e-marca">Selectati marca.</span>
+            </div>
+            <div class="form-group">
+              <label>Model *</label>
+              <input type="text" id="c-model" name="c-model">
+              <span class="eroare-msg" id="e-model">Campul este obligatoriu.</span>
+            </div>
+            <div class="form-group">
+              <label>An fabricatie *</label>
+              <input type="number" id="c-an" name="c-an" min="1970" max="2025" placeholder="ex: 2018">
+              <span class="eroare-msg" id="e-an">An invalid (1970-2025).</span>
+            </div>
+          </div>
+
+          <h3 style="color:#5f7f89;">Piesa</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Piesa solicitata *</label>
+              <input type="text" id="c-piesa" name="c-piesa">
+              <span class="eroare-msg" id="e-piesa">Campul este obligatoriu.</span>
+            </div>
+            <div class="form-group">
+              <label>Cantitate *</label>
+              <input type="number" id="c-cantitate" name="c-cantitate" value="1" min="1">
+              <span class="eroare-msg" id="e-cantitate">Cantitate invalida.</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Metoda livrare</label>
+            <div class="radio-group">
+              <label><input type="radio" name="livrare" value="Ridicare" checked> Ridicare din magazin</label>
+              <label><input type="radio" name="livrare" value="Curier"> Curier la domiciliu</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Observatii</label>
+            <textarea id="c-obs" name="c-obs" rows="3"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-reset" onclick="resetFormular()">Reseteaza</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit">Trimite Comanda</button>
+          </div>
+
+        </form>
+
+        <!-- Spinner incarcare -->
+        <div id="spinner">
+          <span class="spinner-icon"></span> Se trimite comanda...
+        </div>
+
+        <!-- Eroare AJAX -->
+        <div id="eroare-ajax">
+          ⚠️ <span id="eroare-ajax-text">A aparut o eroare. Incercati din nou.</span>
+        </div>
+
+        <!-- Rezultat AJAX — afisat in loc de redirect -->
+        <div id="rezultat-ajax">
+          <h3>✅ Comanda a fost inregistrata cu succes!</h3>
+          <table id="tabel-rezultat-ajax"></table>
+          <div class="nota-finala" id="nota-finala-ajax"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- .container -->
+
+<div class="footer">
+  <p>UTM - Proiect HTML Piese Auto</p>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   NAVIGARE
+══════════════════════════════════════════ */
+function afiseazaPagina(id) {
+  document.querySelectorAll('.pagina').forEach(function(p) { p.classList.remove('activa'); });
+  document.querySelectorAll('.menu a').forEach(function(a) { a.classList.remove('activ'); });
+  document.getElementById('pagina-' + id).classList.add('activa');
+  document.getElementById('link-' + id).classList.add('activ');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ══════════════════════════════════════════
+   UTILITARE
+══════════════════════════════════════════ */
+function val(id) { return document.getElementById(id).value.trim(); }
+
+function stergeErori() {
+  document.querySelectorAll('.eroare-msg').forEach(function(e) { e.classList.remove('vizibil'); });
+  document.querySelectorAll('.eroare').forEach(function(e) { e.classList.remove('eroare'); });
+}
+
+function setEroare(campId, errId) {
+  var camp = document.getElementById(campId);
+  var err  = document.getElementById(errId);
+  if (camp) camp.classList.add('eroare');
+  if (err)  err.classList.add('vizibil');
+  return false;
+}
+
+function emailValid(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function telValid(v)   { return /^[\d\s\+\-\(\)]{7,20}$/.test(v); }
+
+/* ══════════════════════════════════════════
+   PERSISTENTA FORMULAR — localStorage
+══════════════════════════════════════════ */
+var CAMP_SALVATE = ['c-nume','c-prenume','c-email','c-telefon',
+                    'c-marca','c-model','c-an','c-piesa','c-cantitate','c-obs'];
+var KEY_STORAGE  = 'comanda_auto';
+
+function salveazaFormular() {
+  var date = {};
+  CAMP_SALVATE.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) date[id] = el.value;
+  });
+  var livEl = document.querySelector('input[name="livrare"]:checked');
+  if (livEl) date['livrare'] = livEl.value;
+  try { localStorage.setItem(KEY_STORAGE, JSON.stringify(date)); } catch(e) {}
+}
+
+function restaureazaFormular() {
+  var salvat;
+  try { salvat = localStorage.getItem(KEY_STORAGE); } catch(e) { return; }
+  if (!salvat) return;
+  try {
+    var date = JSON.parse(salvat);
+    var areDate = false;
+    CAMP_SALVATE.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && date[id] !== undefined && date[id] !== '') {
+        el.value = date[id];
+        areDate = true;
+      }
+    });
+    if (date['livrare']) {
+      var radio = document.querySelector('input[name="livrare"][value="' + date['livrare'] + '"]');
+      if (radio) radio.checked = true;
+    }
+    if (areDate) {
+      document.getElementById('banner-restaurare').classList.add('vizibil');
+      actualizeazaPrevizualizare();
+    }
+  } catch(e) {}
+}
+
+function stergeDate() {
+  try { localStorage.removeItem(KEY_STORAGE); } catch(e) {}
+  document.getElementById('banner-restaurare').classList.remove('vizibil');
+}
+
+/* ══════════════════════════════════════════
+   VALIDARE
+══════════════════════════════════════════ */
+function valideaza() {
+  stergeErori();
+  var ok = true;
+  if (!val('c-nume'))                        ok = setEroare('c-nume',     'e-nume')    || ok, ok = false;
+  if (!val('c-prenume'))                     ok = setEroare('c-prenume',  'e-prenume') || ok, ok = false;
+  if (!emailValid(val('c-email')))           ok = setEroare('c-email',    'e-email')   || ok, ok = false;
+  if (!telValid(val('c-telefon')))           ok = setEroare('c-telefon',  'e-telefon') || ok, ok = false;
+  if (!val('c-marca'))                       ok = setEroare('c-marca',    'e-marca')   || ok, ok = false;
+  if (!val('c-model'))                       ok = setEroare('c-model',    'e-model')   || ok, ok = false;
+  var an = parseInt(val('c-an'));
+  if (!an || an < 1970 || an > 2025)         ok = setEroare('c-an',       'e-an')      || ok, ok = false;
+  if (!val('c-piesa'))                       ok = setEroare('c-piesa',    'e-piesa')   || ok, ok = false;
+  var cant = parseInt(document.getElementById('c-cantitate').value);
+  if (!cant || cant < 1)                     ok = setEroare('c-cantitate','e-cantitate')|| ok, ok = false;
+
+  ok = !document.querySelector('.eroare-msg.vizibil');
+  return ok;
+}
+
+/* ══════════════════════════════════════════
+   AJAX SUBMIT — fara refresh, fara redirect
+══════════════════════════════════════════ */
+function trimiteAjax(event) {
+  event.preventDefault();
+
+  if (!valideaza()) {
+    var primul = document.querySelector('.eroare');
+    if (primul) primul.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  document.getElementById('rezultat-ajax').classList.remove('vizibil');
+  document.getElementById('eroare-ajax').classList.remove('vizibil');
+  document.getElementById('spinner').classList.add('vizibil');
+  document.getElementById('btn-submit').disabled = true;
+
+  var form     = document.getElementById('form-comanda');
+  var formData = new FormData(form);
+
+  fetch('/cgi-bin/comanda.py', {
+    method: 'POST',
+    body: formData
+  })
+  .then(function(response) {
+    return response.text();
+  })
+  .then(function(html) {
+    document.getElementById('spinner').classList.remove('vizibil');
+    document.getElementById('btn-submit').disabled = false;
+    
+    salveazaRezultatComanda();        // ← Adaugă asta
+    stergeDate();                     // șterge datele formularului
+    afiseazaRezultatDinStorage();     // înlocuiește afiseazaRezultatLocal
+  })
+  .catch(function(err) {
+    document.getElementById('spinner').classList.remove('vizibil');
+    document.getElementById('btn-submit').disabled = false;
+    document.getElementById('eroare-ajax-text').textContent =
+      'Eroare la conexiunea cu serverul: ' + err.message;
+    document.getElementById('eroare-ajax').classList.add('vizibil');
+  });
+}
+
+/* ══════════════════════════════════════════
+   Afisare confirmare in pagina
+══════════════════════════════════════════ */
+function afiseazaRezultatLocal(htmlServer) {
+  var livrare = document.querySelector('input[name="livrare"]:checked').value;
+  var cant    = parseInt(document.getElementById('c-cantitate').value);
+  var now     = new Date();
+
+  var nrComanda = 'AP-' + now.getFullYear()
+    + '-' + String(now.getMonth() + 1).padStart(2, '0')
+    + '-' + String(now.getDate()).padStart(2, '0')
+    + '-' + (Math.floor(Math.random() * 9000) + 1000);
+
+  var dataStr = now.toLocaleString('ro-MD');
+  var termen  = livrare === 'Curier' ? '3-5 zile lucratoare' : '1-2 zile lucratoare';
+
+  var randuri = [
+    ['Nr. Comanda',      '<strong>' + nrComanda + '</strong>'],
+    ['Data / Ora',       dataStr],
+    ['Client',           val('c-prenume') + ' ' + val('c-nume')],
+    ['Email',            val('c-email')],
+    ['Telefon',          val('c-telefon')],
+    ['Vehicul',          val('c-marca') + ' ' + val('c-model') + ' (' + val('c-an') + ')'],
+    ['Piesa solicitata', val('c-piesa')],
+    ['Cantitate',        cant + ' buc.'],
+    ['Metoda livrare',   livrare],
+    ['Termen estimat',   '<strong>' + termen + '</strong>'],
+  ];
+
+  var html = '';
+  for (var i = 0; i < randuri.length; i++) {
+    html += '<tr><td>' + randuri[i][0] + '</td><td>' + randuri[i][1] + '</td></tr>';
+  }
+  document.getElementById('tabel-rezultat-ajax').innerHTML = html;
+
+  var obs = val('c-obs');
+  var nota = 'Echipa noastra va verifica disponibilitatea piesei <em>' + val('c-piesa') +
+    '</em> pentru <em>' + val('c-marca') + ' ' + val('c-model') + ' ' + val('c-an') +
+    '</em> si va lua legatura la <strong>' + val('c-telefon') +
+    '</strong> in cel mult <strong>' + termen + '</strong>.';
+  if (obs) nota += '<br><br><strong>Observatii:</strong> ' + obs;
+  nota += '<br><br>Va multumim pentru comanda!';
+  document.getElementById('nota-finala-ajax').innerHTML = nota;
+
+  var rez = document.getElementById('rezultat-ajax');
+  rez.classList.add('vizibil');
+  rez.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ══════════════════════════════════════════
+   RESETARE
+══════════════════════════════════════════ */
+function resetFormular() {
+    stergeErori();
+    document.getElementById('form-comanda').reset();
+    stergeDate();
+    stergeRezultatComanda();           // ← Adaugă asta
+    document.getElementById('previzualizare').innerHTML = 
+        '<p><em>Completează formularul pentru a vedea previzualizarea...</em></p>';
+}
+
+/* ══════════════════════════════════════════
+   PREVIZUALIZARE LIVE
+══════════════════════════════════════════ */
+function actualizeazaPrevizualizare() {
+  var prev     = document.getElementById('previzualizare');
+  var nume     = val('c-nume')     || '[Nume]';
+  var prenume  = val('c-prenume')  || '[Prenume]';
+  var email    = val('c-email')    || '[email]';
+  var telefon  = val('c-telefon')  || '[telefon]';
+  var marca    = document.getElementById('c-marca').value || '[Marca]';
+  var model    = val('c-model')    || '[Model]';
+  var an       = val('c-an')       || '[An]';
+  var piesa    = val('c-piesa')    || '[Piesa]';
+  var cantitate= document.getElementById('c-cantitate').value || '1';
+  var livEl    = document.querySelector('input[name="livrare"]:checked');
+  var livrare  = livEl ? livEl.value : 'Ridicare';
+
+  prev.innerHTML =
+    '<small style="color:#2c6e49;">● Actualizat în timp real (AJAX)</small><br><br>' +
+    '<strong>Client:</strong> ' + prenume + ' ' + nume + '<br>' +
+    '<strong>Email:</strong> ' + email + '<br>' +
+    '<strong>Telefon:</strong> ' + telefon + '<br><br>' +
+    '<strong>Vehicul:</strong> ' + marca + ' ' + model + ' (' + an + ')<br>' +
+    '<strong>Piesa solicitată:</strong> ' + piesa + '<br>' +
+    '<strong>Cantitate:</strong> ' + cantitate + ' bucăți<br>' +
+    '<strong>Livrare:</strong> ' + livrare;
+}
+
+function initPrevizualizareLive() {
+  var fields = ['c-nume','c-prenume','c-email','c-telefon','c-marca',
+                'c-model','c-an','c-piesa','c-cantitate'];
+  fields.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input',  function() { salveazaFormular(); actualizeazaPrevizualizare(); });
+      el.addEventListener('change', function() { salveazaFormular(); actualizeazaPrevizualizare(); });
+    }
+  });
+
+  var obs = document.getElementById('c-obs');
+  if (obs) obs.addEventListener('input', salveazaFormular);
+
+  document.querySelectorAll('input[name="livrare"]').forEach(function(r) {
+    r.addEventListener('change', function() { salveazaFormular(); actualizeazaPrevizualizare(); });
+  });
+
+  // Restaureaza datele salvate la incarcarea paginii
+  restaureazaFormular();
+  // Restaurează rezultatul comenzii dacă există
+window.addEventListener('load', function() {
+    restaureazaFormular();
+    afiseazaRezultatDinStorage();   // ← Adaugă asta
+});
+}
+
+window.addEventListener('load', initPrevizualizareLive);
+
+/* ══════════════════════════════════════════
+   PERSISTENȚA REZULTATULUI COMENZII
+══════════════════════════════════════════ */
+const KEY_REZULTAT = 'comanda_rezultat';
+
+function salveazaRezultatComanda() {
+    const livrare = document.querySelector('input[name="livrare"]:checked').value;
+    const cant = parseInt(document.getElementById('c-cantitate').value);
+    const now = new Date();
+    const nrComanda = 'AP-' + now.getFullYear() + '-' + 
+                     String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                     String(now.getDate()).padStart(2, '0') + '-' + 
+                     (Math.floor(Math.random() * 9000) + 1000);
+
+    const rezultat = {
+        nrComanda: nrComanda,
+        data: now.toLocaleString('ro-MD'),
+        client: val('c-prenume') + ' ' + val('c-nume'),
+        email: val('c-email'),
+        telefon: val('c-telefon'),
+        vehicul: val('c-marca') + ' ' + val('c-model') + ' (' + val('c-an') + ')',
+        piesa: val('c-piesa'),
+        cantitate: cant + ' buc.',
+        livrare: livrare,
+        termen: livrare === 'Curier' ? '3-5 zile lucrătoare' : '1-2 zile lucrătoare',
+        observatii: val('c-obs'),
+        timestamp: Date.now()
+    };
+
+    try {
+        localStorage.setItem(KEY_REZULTAT, JSON.stringify(rezultat));
+    } catch(e) {}
+}
+
+function afiseazaRezultatDinStorage() {
+    let salvat;
+    try { salvat = localStorage.getItem(KEY_REZULTAT); } catch(e) { return false; }
+    
+    if (!salvat) return false;
+
+    try {
+        const r = JSON.parse(salvat);
+
+        // Construim tabelul
+        const randuri = [
+            ['Nr. Comanda', `<strong>${r.nrComanda}</strong>`],
+            ['Data / Ora', r.data],
+            ['Client', r.client],
+            ['Email', r.email],
+            ['Telefon', r.telefon],
+            ['Vehicul', r.vehicul],
+            ['Piesa solicitata', r.piesa],
+            ['Cantitate', r.cantitate],
+            ['Metoda livrare', r.livrare],
+            ['Termen estimat', `<strong>${r.termen}</strong>`],
+        ];
+
+        let html = '';
+        randuri.forEach(([titlu, valoare]) => {
+            html += `<tr><td>${titlu}</td><td>${valoare}</td></tr>`;
+        });
+
+        document.getElementById('tabel-rezultat-ajax').innerHTML = html;
+
+        let nota = `Echipa noastră va verifica disponibilitatea piesei <em>${r.piesa}</em> pentru <em>${r.vehicul}</em> și va lua legătura la <strong>${r.telefon}</strong> în cel mult <strong>${r.termen}</strong>.`;
+        
+        if (r.observatii) {
+            nota += `<br><br><strong>Observatii:</strong> ${r.observatii}`;
+        }
+        nota += `<br><br>Va multumim pentru comanda!`;
+
+        document.getElementById('nota-finala-ajax').innerHTML = nota;
+        
+        const rez = document.getElementById('rezultat-ajax');
+        rez.classList.add('vizibil');
+        return true;
+    } catch(e) {
+        return false;
+    }
+}
+
+function stergeRezultatComanda() {
+    try { localStorage.removeItem(KEY_REZULTAT); } catch(e) {}
+    document.getElementById('rezultat-ajax').classList.remove('vizibil');
+}
+</script>
+
+</body>
+</html>
